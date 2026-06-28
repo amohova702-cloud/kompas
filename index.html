@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Компас жизненной стратегии</title>
+<style>
+:root{
+--blue:#1A3A8F;--orange:#E05A20;--light:#A8C0F0;--bg:#F7F9FF;--text:#1d2433;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.container{max-width:760px;margin:auto;padding:24px}
+.card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+h1,h2{font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;letter-spacing:.5px;color:var(--blue)}
+button{background:var(--orange);color:#fff;border:none;padding:14px 22px;border-radius:12px;font-size:16px;cursor:pointer}
+button:hover{opacity:.95}
+.hidden{display:none}
+.progress{height:8px;background:#dfe8ff;border-radius:6px;margin:20px 0}
+.bar{height:100%;width:0;background:var(--blue);border-radius:6px;transition:.3s}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
+.scale button{background:#fff;color:var(--blue);border:2px solid var(--light)}
+.scale button.active,.scale button:hover{background:var(--blue);color:#fff}
+.compass{width:260px;height:260px;border:4px solid var(--blue);border-radius:50%;margin:24px auto;position:relative;background:#fff}
+.compass:before,.compass:after{content:"";position:absolute;background:var(--light)}
+.compass:before{width:2px;height:100%;left:50%;top:0}
+.compass:after{height:2px;width:100%;top:50%;left:0}
+.arrow{position:absolute;width:4px;height:95px;background:var(--orange);left:50%;top:35px;transform-origin:bottom center}
+.center{position:absolute;width:16px;height:16px;background:var(--orange);border-radius:50%;left:calc(50% - 8px);top:calc(50% - 8px)}
+.lbl{position:absolute;font-weight:bold;color:var(--blue)}
+.n{top:8px;left:50%;transform:translateX(-50%)}
+.e{right:8px;top:50%;transform:translateY(-50%)}
+.s{bottom:8px;left:50%;transform:translateX(-50%)}
+.w{left:8px;top:50%;transform:translateY(-50%)}
+.footer{text-align:center;margin:30px 0}
+a{color:var(--blue);text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="start" class="card">
+<h1>Компас жизненной стратегии</h1>
+<p>Ответьте на 12 вопросов и узнайте, какое направление сейчас является для вас ключевым.</p>
+<button onclick="start()">Начать диагностику</button>
+</div>
+
+<div id="quiz" class="card hidden">
+<div id="counter"></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<h2 id="question"></h2>
+<div class="scale" id="answers"></div>
+</div>
+
+<div id="result" class="card hidden">
+<h1>Ваш результат</h1>
+<div class="compass">
+<div class="lbl n">Рост</div>
+<div class="lbl e">Действие</div>
+<div class="lbl s">Застой</div>
+<div class="lbl w">Контроль</div>
+<div class="arrow" id="arrow"></div>
+<div class="center"></div>
+</div>
+<h2 id="title"></h2>
+<p id="desc"></p>
+<div class="card" style="margin-top:18px;background:#f8fbff">
+<h2>Архетип-помощник</h2>
+<p id="arch"></p>
+</div>
+<div class="card" style="margin-top:18px;background:#fffaf7">
+<h2>Что сделать уже сегодня</h2>
+<ul id="tips"></ul>
+</div>
+<div class="footer">
+<p><strong>Хотите глубже разобраться в своей ситуации?</strong></p>
+<p>Компас показывает текущее направление. На личной диагностике мы разбираем скрытые сценарии и строим стратегию действий через Таро.</p>
+<p><a href="https://t.me/Visitingawitch" target="_blank">@Visitingawitch</a></p>
+<p><a href="https://t.me/Visitingawitch" target="_blank">Узнайте больше в моём канале →</a></p>
+<button onclick="location.reload()">Пройти ещё раз</button>
+</div>
+</div>
+</div>
+<script>
+const questions=[
+"Мне понятно, как увеличить доход.",
+"Я понимаю свои главные цели.",
+"Мне легко принимать решения.",
+"Я умею говорить «нет».",
+"Я доверяю своим решениям.",
+"Я чувствую энергию для действий.",
+"Я редко откладываю важное.",
+"Мне понятен следующий шаг.",
+"Я спокойно отношусь к переменам.",
+"Я умею завершать начатое.",
+"Я чувствую внутреннюю устойчивость.",
+"Я двигаюсь в нужном направлении."
+];
+let i=0,score=0;
+function start(){
+startDiv=document.getElementById("start");
+startDiv.classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+show();
+}
+function show(){
+document.getElementById("counter").innerText=`Вопрос ${i+1} из ${questions.length}`;
+document.getElementById("bar").style.width=((i/questions.length)*100)+"%";
+document.getElementById("question").innerText=questions[i];
+let a=document.getElementById("answers");a.innerHTML="";
+for(let n=1;n<=5;n++){
+let b=document.createElement("button");
+b.innerText=n;
+b.onclick=()=>{score+=n;i++; if(i<questions.length){show()} else finish();};
+a.appendChild(b);
+}
+}
+function finish(){
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+let avg=score/questions.length;
+let res,deg,arch,tips,desc;
+if(avg>=4){
+res="Рост";deg=0;arch="Колесница — двигайтесь вперёд, не ожидая идеального момента.";desc="Вы готовы к новому этапу. Сейчас важно усиливать действие.";tips=["Выберите одну главную цель.","Сделайте первый шаг сегодня.","Зафиксируйте результат недели."];}
+else if(avg>=3){
+res="Действие";deg=90;arch="Маг — используйте свои навыки осознанно.";desc="Потенциал есть, но ему нужна концентрация.";tips=["Сократите лишние задачи.","Определите главный приоритет.","Примите одно решение."];}
+else if(avg>=2){
+res="Контроль";deg=270;arch="Императрица — доверьтесь процессу и себе.";desc="Вы стремитесь всё контролировать. Это может замедлять движение.";tips=["Отпустите одну ненужную обязанность.","Делегируйте часть задач.","Разрешите себе ошибаться."];}
+else{
+res="Застой";deg=180;arch="Сила — начните с небольших, но регулярных действий.";desc="Сейчас важно восстановить внутренний ресурс.";tips=["Выберите один маленький шаг.","Составьте план на неделю.","Отмечайте даже небольшой прогресс."];}
+document.getElementById("arrow").style.transform="rotate("+deg+"deg)";
+document.getElementById("title").innerText="Направление: "+res;
+document.getElementById("desc").innerText=desc;
+document.getElementById("arch").innerText=arch;
+let ul=document.getElementById("tips");ul.innerHTML="";
+tips.forEach(t=>{let li=document.createElement("li");li.innerText=t;ul.appendChild(li);});
+}
+</script>
+</body>
+</html>
